@@ -28,7 +28,7 @@ function Card({ title, count, emoji, onClick }: { title: string; count: number; 
       <button
         onClick={onClick}
         disabled={count === 0}
-        className="flex min-h-24 w-full flex-col justify-between gap-2 rounded-[18px] border border-bordure bg-carte p-4 text-left disabled:opacity-45"
+        className="flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-[18px] border border-bordure bg-carte p-4 text-center disabled:opacity-45"
       >
         {emoji && <span className="text-[40px] leading-none" aria-hidden="true">{emoji}</span>}
         <span className="font-titre text-lg leading-tight font-bold">{title}</span>
