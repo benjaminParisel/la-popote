@@ -15,6 +15,24 @@ export const originLabel = (o: string) => {
   return `📖 ${o}`
 }
 
+/** Tri commun aux listes (Idées, recettes de l'accueil). L'API renvoie les derniers ajouts en tête. */
+export const sortIdeas = <T extends Idea>(l: T[], sort: 'recent' | 'alpha'): T[] =>
+  sort === 'alpha' ? [...l].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base', numeric: true })) : l
+
+/** Choix du tri, partagé entre l'onglet Idées et l'accueil. */
+export function SortSelect() {
+  const s = useStore()
+  return (
+    <label className="-my-3 flex h-11 items-center gap-1">
+      Tri :
+      <select value={s.sort} onChange={(e) => s.setSort(e.target.value as 'recent' | 'alpha')} className="h-11 bg-transparent font-semibold text-texte outline-none">
+        <option value="recent">Derniers ajouts</option>
+        <option value="alpha">Alphabétique</option>
+      </select>
+    </label>
+  )
+}
+
 export function IdeaCard({ idea }: { idea: Idea }) {
   const { criterionById, tagById } = useStore()
   const go = useGo()
@@ -60,9 +78,7 @@ export function Home() {
   }, [text, s.setQuery])
 
   const list = useMemo(() => {
-    const l = filterIdeas(s.ideas, s.query, s.filters, s.categoryOf)
-    // L'API renvoie les derniers ajouts en tête.
-    return s.sort === 'alpha' ? [...l].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base', numeric: true })) : l
+    return sortIdeas(filterIdeas(s.ideas, s.query, s.filters, s.categoryOf), s.sort)
   }, [s.ideas, s.query, s.filters, s.categoryOf, s.sort])
 
   return (
@@ -87,17 +103,7 @@ export function Home() {
         <ActiveFilters value={s.filters} onChange={s.setFilters} onOpen={() => setFiltersOpen(true)} />
         <div className="flex items-center justify-between text-[13px] text-texte-2">
           {plural(list.length, 'idée')}
-          <label className="-my-3 flex h-11 items-center gap-1">
-            Tri :
-            <select
-              value={s.sort}
-              onChange={(e) => s.setSort(e.target.value as 'recent' | 'alpha')}
-              className="h-11 bg-transparent font-semibold text-texte outline-none"
-            >
-              <option value="recent">Derniers ajouts</option>
-              <option value="alpha">Alphabétique</option>
-            </select>
-          </label>
+          <SortSelect />
         </div>
       </div>
 

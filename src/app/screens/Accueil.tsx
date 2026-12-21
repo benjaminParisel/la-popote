@@ -3,7 +3,7 @@ import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
 import { useStore } from '../store'
 import { DrawButton, Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
-import { IdeaCard } from './Home'
+import { IdeaCard, SortSelect, sortIdeas } from './Home'
 
 const ids = (v: string | null) => (v ? v.split(',').map(Number).filter(Number.isInteger) : [])
 
@@ -53,7 +53,7 @@ export function Accueil() {
   const vue = params.get('vue') ?? (empty ? 'cats' : null)
 
   const count = (g: Filters) => filterIdeas(s.ideas, '', g, s.categoryOf).length
-  const results = useMemo(() => filterIdeas(s.ideas, '', f, s.categoryOf), [s.ideas, s.categoryOf, params])
+  const results = useMemo(() => sortIdeas(filterIdeas(s.ideas, '', f, s.categoryOf), s.sort), [s.ideas, s.categoryOf, params, s.sort])
   const category = s.catalog.categories.find((c) => String(c.id) === vue)
 
   const crits = f.criteria.flatMap((id) => s.criterionById.get(id) ?? [])
@@ -101,7 +101,10 @@ export function Accueil() {
     title = 'Recettes'
     body = (
       <>
-        <div className="text-[13px] text-texte-2">{plural(results.length, 'idée')}</div>
+        <div className="flex items-center justify-between text-[13px] text-texte-2">
+          {plural(results.length, 'idée')}
+          <SortSelect />
+        </div>
         <ul className="flex flex-col gap-2.5">
           {results.map((i) => (
             <IdeaCard key={i.id} idea={i} />
