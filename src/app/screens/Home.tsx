@@ -6,7 +6,7 @@ import { useStore } from '../store'
 import { CritPill, DrawButton, Icon, MainMenu, TAB_BAR_SPACE, TabBar, TagPill, plural, useGo } from '../ui'
 
 /** Origine sur une carte : site d'un lien (« 🔗 cookomix.com »), sinon le texte (« 📖 Livre, p. 42 »). */
-const originLabel = (o: string) => {
+export const originLabel = (o: string) => {
   const url = o.match(/https?:\/\/\S+/)?.[0]
   if (url)
     try {

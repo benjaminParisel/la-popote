@@ -4,6 +4,7 @@ import { drawPool, pickRandom, preselectedType } from '../../shared/filter'
 import { PlanIdeaSheet } from '../components/PlanIdeaSheet'
 import { useStore } from '../store'
 import { Button, CritPill, Header, Linkify, Screen, TagPill, useGo } from '../ui'
+import { originLabel } from './Home'
 import { accueilFilters } from './Accueil'
 
 export function Random() {
@@ -109,12 +110,16 @@ export function Random() {
               ))}
             </div>
           )}
-          {idea.origin && (
-            <p className="max-w-full text-sm break-words">
-              <Linkify text={idea.origin} />
-            </p>
-          )}
-          <p className="text-xs text-texte-2">Ajouté par {idea.createdByName}</p>
+          {idea.origin &&
+            (/^https?:\/\//.test(idea.origin) ? (
+              <a href={idea.origin} target="_blank" rel="noreferrer" className="hit max-w-full truncate text-sm text-filtre-texte underline">
+                {originLabel(idea.origin)}
+              </a>
+            ) : (
+              <p className="max-w-full text-sm break-words text-texte-2">
+                <Linkify text={originLabel(idea.origin)} />
+              </p>
+            ))}
         </article>
       ) : (
         <div className="mt-2 flex flex-col items-center gap-[18px] rounded-[28px] border border-bordure bg-carte px-6 py-10 text-center">
