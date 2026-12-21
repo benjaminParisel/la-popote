@@ -3,7 +3,7 @@ import { useSearchParams } from 'wouter'
 import { drawPool, pickRandom, preselectedType } from '../../shared/filter'
 import { PlanIdeaSheet } from '../components/PlanIdeaSheet'
 import { useStore } from '../store'
-import { Button, CritPill, Header, Icon, Linkify, Screen, TagPill, useGo } from '../ui'
+import { Button, CritPill, Header, Linkify, Screen, TagPill, useGo } from '../ui'
 import { accueilFilters } from './Accueil'
 
 export function Random() {
@@ -95,7 +95,7 @@ export function Random() {
       {idea ? (
         <article className="mt-2 flex flex-col items-center gap-[18px] rounded-[28px] border-2 border-accent bg-carte px-6 py-8 text-center">
           <div className="flex size-[72px] items-center justify-center rounded-[22px] bg-filtre text-filtre-texte">
-            <Icon.dice size={40} />
+            <span className="text-[40px] leading-none" aria-hidden="true">🎲</span>
           </div>
           <p className="text-sm text-texte-2">{moment}, pourquoi pas…</p>
           <h2 className="font-titre text-[32px] leading-[1.15] font-bold text-balance break-words">{idea.name}</h2>
@@ -119,7 +119,7 @@ export function Random() {
       ) : (
         <div className="mt-2 flex flex-col items-center gap-[18px] rounded-[28px] border border-bordure bg-carte px-6 py-10 text-center">
           <div className="flex size-[72px] items-center justify-center rounded-[22px] bg-pastille text-texte-2">
-            <Icon.dice size={40} />
+            <span className="text-[40px] leading-none" aria-hidden="true">🎲</span>
           </div>
           <p className="text-[15px] font-semibold">Aucune idée pour ce type avec ces filtres</p>
         </div>

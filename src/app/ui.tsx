@@ -16,7 +16,6 @@ export const Icon = {
   search: () => svg(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>, 18),
   plus: () => svg(<path d="M12 5v14M5 12h14" />, 26, 2.4),
   filters: () => svg(<path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4" />, 18),
-  dice: ({ size = 20 }: { size?: number }) => svg(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" fill="currentColor" /><circle cx="15" cy="15" r="1.2" fill="currentColor" /><circle cx="15" cy="9" r="1.2" fill="currentColor" /><circle cx="9" cy="15" r="1.2" fill="currentColor" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>, size, 1.8),
   home: () => svg(<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />, 20),
   list: () => svg(<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />, 20),
   calendar: ({ size = 20 }: { size?: number }) => svg(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>, size),
