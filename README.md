@@ -115,7 +115,7 @@ Tableau de bord Cloudflare → **Zero Trust** (créer l'organisation Zero Trust 
 
 1. **Nom d'équipe** : *Settings → Custom Pages* (ou *Settings → General*) → « Team domain » : `<équipe>.cloudflareaccess.com`. Le reporter dans `ACCESS_TEAM_DOMAIN`.
 2. **Méthode de connexion par code e-mail** : *Settings → Authentication → Login methods → Add new → One-time PIN*. C'est la seule méthode utilisée (pas de Google en v1).
-3. **Application** : *Access → Applications → Add an application → Self-hosted*.
+3. **Application** : *Access → Applications → Add an application* → **Public DNS** (anciennement « Self-hosted » ; pas « Workers », qui ne couvre que `*.workers.dev` et les URL de preview, désactivées ici).
    - *Application name* : La Popote
    - *Session Duration* : **1 month** (le maximum, pour ne pas redemander le code à chaque ouverture de la PWA)
    - *Public hostname* : le domaine choisi pour `PROD_DOMAIN`, chemin vide (= tout le domaine, API comprise)
@@ -129,7 +129,7 @@ Tableau de bord Cloudflare → **Zero Trust** (créer l'organisation Zero Trust 
 
 Le Worker vérifie le jeton `Cf-Access-Jwt-Assertion` sur chaque appel `/api` (signature avec les clés publiques de l'équipe, audience, émetteur, expiration) : l'API n'est pas contournable même si une requête arrivait sans passer par Access.
 
-**Manifeste et icônes sur Android** : le manifeste est déclaré avec `crossorigin="use-credentials"` pour qu'Android envoie le cookie Access. Si l'installation échoue malgré tout sur un vrai téléphone (icône générique, « Ajouter à l'écran d'accueil » au lieu d'« Installer »), ajouter une seconde application Access *Self-hosted* sur les chemins `<PROD_DOMAIN>/manifest.webmanifest`, `/pwa-*`, `/maskable-icon-512x512.png`, `/apple-touch-icon-180x180.png`, `/favicon.*` avec une règle **Bypass** / *Everyone* (ces fichiers ne contiennent aucune donnée).
+**Manifeste et icônes sur Android** : le manifeste est déclaré avec `crossorigin="use-credentials"` pour qu'Android envoie le cookie Access. Si l'installation échoue malgré tout sur un vrai téléphone (icône générique, « Ajouter à l'écran d'accueil » au lieu d'« Installer »), ajouter une seconde application Access *Public DNS* sur les chemins `<PROD_DOMAIN>/manifest.webmanifest`, `/pwa-*`, `/maskable-icon-512x512.png`, `/apple-touch-icon-180x180.png`, `/favicon.*` avec une règle **Bypass** / *Everyone* (ces fichiers ne contiennent aucune donnée).
 
 **Session expirée** : quand Access redirige un appel d'API vers sa page de connexion, l'application recharge la page entière pour afficher la connexion.
 
