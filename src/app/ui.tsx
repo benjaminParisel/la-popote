@@ -17,6 +17,7 @@ export const Icon = {
   plus: () => svg(<path d="M12 5v14M5 12h14" />, 26, 2.4),
   filters: () => svg(<path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4" />, 18),
   dice: ({ size = 20 }: { size?: number }) => svg(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" fill="currentColor" /><circle cx="15" cy="15" r="1.2" fill="currentColor" /><circle cx="15" cy="9" r="1.2" fill="currentColor" /><circle cx="9" cy="15" r="1.2" fill="currentColor" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>, size, 1.8),
+  home: () => svg(<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />, 20),
   list: () => svg(<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />, 20),
   calendar: ({ size = 20 }: { size?: number }) => svg(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>, size),
   external: () => svg(<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />, 16),
@@ -220,30 +221,34 @@ export function Confirm({
   )
 }
 
-/** Barre d'onglets Idées / Planning (visible sur ces deux écrans seulement). */
-export function TabBar({ current }: { current: 'idees' | 'planning' }) {
+/** Barre d'onglets Accueil / Idées / Planning (visible sur ces trois écrans seulement). */
+type Tab = 'accueil' | 'idees' | 'planning'
+export function TabBar({ current }: { current: Tab }) {
   const go = useGo()
-  const tab = (id: 'idees' | 'planning', to: string, icon: ReactNode, label: string) => (
+  const tab = (id: Tab, to: string, icon: ReactNode, label: string) => (
     <a
       href={to}
       aria-current={current === id ? 'page' : undefined}
       onClick={(e) => {
         e.preventDefault()
         if (current === id) return
-        // Liste → Planning : nouvelle entrée, pour que le retour ramène à la liste.
-        if (id === 'planning') go(to)
+        // L'accueil est la racine : en partir empile une entrée (le retour y ramène),
+        // passer d'un autre onglet à l'autre la remplace, revenir à l'accueil dépile.
+        if (current === 'accueil') go(to)
+        else if (id !== 'accueil') go(to, { replace: true })
         else if (history.state?.inApp) history.back()
         else go(to, { replace: true })
       }}
-      className={`flex items-center justify-center gap-2 rounded-[26px] text-[15px] ${current === id ? 'bg-accent font-bold' : 'font-medium'}`}
+      className={`flex flex-col items-center justify-center gap-0.5 rounded-[22px] text-[13px] ${current === id ? 'bg-accent font-bold' : 'font-medium'}`}
     >
       {icon}
       {label}
     </a>
   )
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto grid h-[calc(76px+env(safe-area-inset-bottom))] max-w-[480px] grid-cols-2 gap-4 border-t border-bordure bg-carte px-10 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))]">
-      {tab('idees', '/', <Icon.list />, 'Idées')}
+    <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto grid h-[calc(76px+env(safe-area-inset-bottom))] max-w-[480px] grid-cols-3 gap-2 border-t border-bordure bg-carte px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+      {tab('accueil', '/', <Icon.home />, 'Accueil')}
+      {tab('idees', '/idees', <Icon.list />, 'Idées')}
       {tab('planning', '/planning', <Icon.calendar />, 'Planning')}
     </nav>
   )

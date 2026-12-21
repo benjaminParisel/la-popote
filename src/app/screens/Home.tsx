@@ -5,7 +5,7 @@ import { ActiveFilters, FilterSheet } from '../components/FilterSheet'
 import { useStore } from '../store'
 import { CritPill, Icon, Sheet, TAB_BAR_SPACE, TabBar, TagPill, plural, useGo, useLeaveSheet } from '../ui'
 
-function IdeaCard({ idea }: { idea: Idea }) {
+export function IdeaCard({ idea }: { idea: Idea }) {
   const { criterionById, tagById } = useStore()
   const go = useGo()
   const crits = idea.criteria.flatMap((id) => criterionById.get(id) ?? [])

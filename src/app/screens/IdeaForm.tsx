@@ -55,7 +55,7 @@ export function IdeaForm() {
           s.setFilters({ criteria: [], tags: [] })
         }
         if (history.state?.inApp) back()
-        else go('/', { replace: true }) // arrivé par le partage Android
+        else go('/idees', { replace: true }) // arrivé par le partage Android
       }
     } catch (err) {
       s.fail(err)

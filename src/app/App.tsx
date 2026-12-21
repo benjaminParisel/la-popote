@@ -1,6 +1,7 @@
 import { Route, Switch } from 'wouter'
 import { IdeaDetail } from './screens/IdeaDetail'
 import { IdeaForm } from './screens/IdeaForm'
+import { Accueil } from './screens/Accueil'
 import { Catalog } from './screens/Catalog'
 import { Home } from './screens/Home'
 import { Planning } from './screens/Planning'
@@ -28,7 +29,8 @@ export function App() {
   return (
     <StoreProvider>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={Accueil} />
+        <Route path="/idees" component={Home} />
         <Route path="/ajouter" component={IdeaForm} />
         <Route path="/idee/:id/modifier" component={IdeaForm} />
         <Route path="/idee/:id" component={IdeaDetail} />
@@ -37,7 +39,7 @@ export function App() {
         <Route path="/criteres" component={Catalog} />
         <Route path="/corbeille" component={Trash} />
         <Route path="/reglages" component={Settings} />
-        <Route component={Home} />
+        <Route component={Accueil} />
       </Switch>
       <Toast />
     </StoreProvider>
