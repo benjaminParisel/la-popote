@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
+import { normalize } from '../../shared/normalize'
 import { useStore } from '../store'
 import { Icon, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
 import { IdeaCard } from './Home'
@@ -17,7 +18,11 @@ const url = (f: Filters, vue?: string) => {
   return q ? `/?${q}` : '/'
 }
 
-function Card({ title, count, onClick }: { title: string; count: number; onClick: () => void }) {
+/** Emoji des catégories par défaut ; 🍴 pour une catégorie ajoutée plus tard. */
+const EMOJI: Record<string, string> = { 'type de plat': '🍽️', appareil: '🍳', temps: '⏳', regime: '🥗', saison: '🌸', etiquettes: '🏷️' }
+const emojiOf = (name: string) => EMOJI[normalize(name)] ?? '🍴'
+
+function Card({ title, count, emoji, onClick }: { title: string; count: number; emoji?: string; onClick: () => void }) {
   return (
     <li>
       <button
@@ -25,6 +30,7 @@ function Card({ title, count, onClick }: { title: string; count: number; onClick
         disabled={count === 0}
         className="flex min-h-24 w-full flex-col justify-between gap-2 rounded-[18px] border border-bordure bg-carte p-4 text-left disabled:opacity-45"
       >
+        {emoji && <span className="text-[40px] leading-none" aria-hidden="true">{emoji}</span>}
         <span className="font-titre text-lg leading-tight font-bold">{title}</span>
         <span className="text-[13px] text-texte-2">{plural(count, 'recette')}</span>
       </button>
@@ -62,10 +68,10 @@ export function Accueil() {
         {s.catalog.categories.map(
           (cat) =>
             cat.criteria.length > 0 && (
-              <Card key={cat.id} title={cat.name} count={results.filter((i) => i.criteria.some((c) => s.categoryOf.get(c) === cat.id)).length} onClick={() => go(url(f, String(cat.id)))} />
+              <Card key={cat.id} title={cat.name} emoji={emojiOf(cat.name)} count={results.filter((i) => i.criteria.some((c) => s.categoryOf.get(c) === cat.id)).length} onClick={() => go(url(f, String(cat.id)))} />
             ),
         )}
-        {s.catalog.tags.length > 0 && <Card title="Étiquettes" count={results.filter((i) => i.tags.length > 0).length} onClick={() => go(url(f, 'tags'))} />}
+        {s.catalog.tags.length > 0 && <Card title="Étiquettes" emoji={emojiOf('Étiquettes')} count={results.filter((i) => i.tags.length > 0).length} onClick={() => go(url(f, 'tags'))} />}
       </ul>
     )
   } else if (vue === 'tags') {
