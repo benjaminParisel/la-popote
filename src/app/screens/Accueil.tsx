@@ -3,8 +3,8 @@ import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
 import { normalize } from '../../shared/normalize'
 import { useStore } from '../store'
-import { Icon, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
-import { IdeaCard, MainMenu } from './Home'
+import { Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
+import { IdeaCard } from './Home'
 
 const ids = (v: string | null) => (v ? v.split(',').map(Number).filter(Number.isInteger) : [])
 

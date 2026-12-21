@@ -1,5 +1,5 @@
 // Composants d'interface partagés (valeurs tirées de docs/maquettes/*.html).
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
 import type { Criterion, Tag } from '../shared/types'
 
@@ -89,15 +89,56 @@ export function useLeaveSheet() {
 
 // ---------- Mise en page
 
+/** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages). */
+export function MainMenu() {
+  const [open, setOpen] = useState(false)
+  const leave = useLeaveSheet()
+  const [location] = useLocation()
+  return (
+    <>
+      <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pastille">
+        <Icon.menu />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)}>
+        <nav className="flex flex-col overflow-hidden rounded-[18px] border border-bordure bg-carte">
+          {[
+            ['/criteres', 'Critères et étiquettes'],
+            ['/corbeille', 'Corbeille'],
+            ['/reglages', 'Réglages'],
+          ]
+            .filter(([to]) => to !== location)
+            .map(([to, label]) => (
+              <button
+                type="button"
+                key={to}
+                onClick={() => {
+                  // Formulaire en cours : il garde son brouillon pour le retour (voir IdeaForm).
+                  dispatchEvent(new Event('popote:leave'))
+                  leave(to!)
+                }}
+                className="flex h-14 items-center justify-between border-b border-bordure px-4 text-left text-[15px] font-medium last:border-0"
+              >
+                {label}
+                <Icon.chevron />
+              </button>
+            ))}
+        </nav>
+      </Sheet>
+    </>
+  )
+}
+
+
 export function Header({ title, right, onBack }: { title: ReactNode; right?: ReactNode; onBack?: () => void }) {
   const back = useBack()
   return (
     <div className="flex items-center gap-2 px-5 pt-5">
-      <button aria-label="Retour" onClick={onBack ?? back} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full">
+      <button type="button" aria-label="Retour" onClick={onBack ?? back} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full">
         <Icon.back />
       </button>
       <h1 className="font-titre min-w-0 flex-1 truncate text-2xl font-bold">{title}</h1>
       {right}
+      <MainMenu />
     </div>
   )
 }

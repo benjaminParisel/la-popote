@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useParams, useSearchParams } from 'wouter'
 import { findSimilar, matchesFilters, matchesQuery } from '../../shared/filter'
 import { parseShare } from '../../shared/share'
@@ -7,6 +7,20 @@ import { api } from '../api'
 import { TagInput } from '../components/TagInput'
 import { useStore } from '../store'
 import { Button, Chip, Header, inputClass, Label, Screen, useBack, useGo } from '../ui'
+
+/**
+ * Brouillon gardé quand on quitte le formulaire par le menu ☰ (pour créer un critère, par ex.)
+ * et rendu au retour sur la même adresse, s'il a moins d'une heure.
+ */
+const DRAFT_KEY = 'popote-brouillon'
+function takeDraft(at: string): IdeaInput | null {
+  const raw = sessionStorage.getItem(DRAFT_KEY)
+  if (!raw) return null
+  const d = JSON.parse(raw) as { at: string; time: number; form: IdeaInput }
+  if (d.at !== at) return null
+  sessionStorage.removeItem(DRAFT_KEY)
+  return Date.now() - d.time < 3_600_000 ? d.form : null
+}
 
 /** Ajout (/ajouter, aussi cible du partage Android) et modification (/idee/:id/modifier). */
 export function IdeaForm() {
@@ -19,7 +33,11 @@ export function IdeaForm() {
   // Duplication (/ajouter?copie=<id>) : nouvelle idée préremplie avec celle d'origine.
   const source = params.get('copie') ? s.ideas.find((i) => i.id === Number(params.get('copie'))) : undefined
 
+  const at = location.pathname + location.search
   const [form, setForm] = useState<IdeaInput>(() => {
+    const draft = takeDraft(at)
+    // Critères supprimés entre-temps : retirés.
+    if (draft) return { ...draft, criteria: draft.criteria.filter((c) => s.criterionById.has(c)) }
     const from = existing ?? source
     if (from)
       return {
@@ -35,6 +53,13 @@ export function IdeaForm() {
   const [saving, setSaving] = useState(false)
   const similar = useMemo(() => findSimilar(form.name, s.ideas, existing?.id), [form.name, s.ideas, existing?.id])
   const set = (patch: Partial<IdeaInput>) => setForm((f) => ({ ...f, ...patch }))
+  const latest = useRef(form)
+  latest.current = form
+  useEffect(() => {
+    const save = () => sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at, time: Date.now(), form: latest.current }))
+    addEventListener('popote:leave', save)
+    return () => removeEventListener('popote:leave', save)
+  }, [at])
 
   if (id && !existing)
     return (

@@ -3,7 +3,7 @@ import { filterIdeas } from '../../shared/filter'
 import type { Idea } from '../../shared/types'
 import { ActiveFilters, FilterSheet } from '../components/FilterSheet'
 import { useStore } from '../store'
-import { CritPill, Icon, Sheet, TAB_BAR_SPACE, TabBar, TagPill, plural, useGo, useLeaveSheet } from '../ui'
+import { CritPill, Icon, MainMenu, TAB_BAR_SPACE, TabBar, TagPill, plural, useGo } from '../ui'
 
 /** Origine sur une carte : site d'un lien (« 🔗 cookomix.com »), sinon le texte (« 📖 Livre, p. 42 »). */
 const originLabel = (o: string) => {
@@ -106,33 +106,6 @@ export function Home() {
       />
 
     </div>
-  )
-}
-
-/** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages). */
-export function MainMenu() {
-  const [open, setOpen] = useState(false)
-  const leave = useLeaveSheet()
-  return (
-    <>
-      <button aria-label="Menu" onClick={() => setOpen(true)} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pastille">
-        <Icon.menu />
-      </button>
-      <Sheet open={open} onClose={() => setOpen(false)}>
-        <nav className="flex flex-col overflow-hidden rounded-[18px] border border-bordure bg-carte">
-          {[
-            ['/criteres', 'Critères et étiquettes'],
-            ['/corbeille', 'Corbeille'],
-            ['/reglages', 'Réglages'],
-          ].map(([to, label]) => (
-            <button key={to} onClick={() => leave(to!)} className="flex h-14 items-center justify-between border-b border-bordure px-4 text-left text-[15px] font-medium last:border-0">
-              {label}
-              <Icon.chevron />
-            </button>
-          ))}
-        </nav>
-      </Sheet>
-    </>
   )
 }
 
