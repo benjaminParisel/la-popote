@@ -5,6 +5,16 @@ import { ActiveFilters, FilterSheet } from '../components/FilterSheet'
 import { useStore } from '../store'
 import { CritPill, Icon, Sheet, TAB_BAR_SPACE, TabBar, TagPill, plural, useGo, useLeaveSheet } from '../ui'
 
+/** Origine sur une carte : site d'un lien (« 🔗 cookomix.com »), sinon le texte (« 📖 Livre, p. 42 »). */
+const originLabel = (o: string) => {
+  const url = o.match(/https?:\/\/\S+/)?.[0]
+  if (url)
+    try {
+      return `🔗 ${new URL(url).hostname.replace(/^www\./, '')}`
+    } catch {}
+  return `📖 ${o}`
+}
+
 export function IdeaCard({ idea }: { idea: Idea }) {
   const { criterionById, tagById } = useStore()
   const go = useGo()
@@ -31,7 +41,7 @@ export function IdeaCard({ idea }: { idea: Idea }) {
             ))}
           </span>
         )}
-        <span className="text-xs text-texte-2">Ajouté par {idea.createdByName}</span>
+        {idea.origin && <span className="truncate text-xs text-texte-2">{originLabel(idea.origin)}</span>}
       </a>
     </li>
   )
