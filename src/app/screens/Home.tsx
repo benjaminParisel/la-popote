@@ -59,7 +59,11 @@ export function Home() {
     return () => clearTimeout(t)
   }, [text, s.setQuery])
 
-  const list = useMemo(() => filterIdeas(s.ideas, s.query, s.filters, s.categoryOf), [s.ideas, s.query, s.filters, s.categoryOf])
+  const list = useMemo(() => {
+    const l = filterIdeas(s.ideas, s.query, s.filters, s.categoryOf)
+    // L'API renvoie les derniers ajouts en tête.
+    return s.sort === 'alpha' ? [...l].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base', numeric: true })) : l
+  }, [s.ideas, s.query, s.filters, s.categoryOf, s.sort])
 
   return (
     <div className={`mx-auto min-h-dvh max-w-[480px] ${TAB_BAR_SPACE}`}>
@@ -81,7 +85,20 @@ export function Home() {
           />
         </label>
         <ActiveFilters value={s.filters} onChange={s.setFilters} onOpen={() => setFiltersOpen(true)} />
-        <div className="text-[13px] text-texte-2">{plural(list.length, 'idée')}</div>
+        <div className="flex items-center justify-between text-[13px] text-texte-2">
+          {plural(list.length, 'idée')}
+          <label className="-my-3 flex h-11 items-center gap-1">
+            Tri :
+            <select
+              value={s.sort}
+              onChange={(e) => s.setSort(e.target.value as 'recent' | 'alpha')}
+              className="h-11 bg-transparent font-semibold text-texte outline-none"
+            >
+              <option value="recent">Derniers ajouts</option>
+              <option value="alpha">Alphabétique</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <ul className="flex flex-col gap-2.5 px-5 pt-2.5 pb-32">

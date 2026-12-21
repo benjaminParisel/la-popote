@@ -23,6 +23,9 @@ interface Store {
   setQuery: (q: string) => void
   filters: Filters
   setFilters: (f: Filters) => void
+  /** Tri de la liste Idées : derniers ajouts (ordre de l'API) ou alphabétique. */
+  sort: 'recent' | 'alpha'
+  setSort: (s: 'recent' | 'alpha') => void
   // Dérivés
   categoryOf: Map<number, number>
   criterionById: Map<number, Criterion>
@@ -49,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [sort, setSort] = useState<'recent' | 'alpha'>('recent')
   const [toast, setToast] = useState<ToastState | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -120,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider
       value={{
         me, setMe, ideas, catalog, reloadIdeas, reloadCatalog, refreshKey,
-        query, setQuery, filters, setFilters, ...derived, toast, showToast, fail,
+        query, setQuery, filters, setFilters, sort, setSort, ...derived, toast, showToast, fail,
       }}
     >
       {children}
