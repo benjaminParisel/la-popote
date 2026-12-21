@@ -1,16 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'wouter'
 import { drawPool, pickRandom, preselectedType } from '../../shared/filter'
 import { PlanIdeaSheet } from '../components/PlanIdeaSheet'
 import { useStore } from '../store'
 import { Button, CritPill, Header, Icon, Linkify, Screen, TagPill, useGo } from '../ui'
+import { accueilFilters } from './Accueil'
 
 export function Random() {
   const s = useStore()
   const go = useGo()
   const drawId = s.drawCategory?.id ?? null
+  // Venu de l'accueil (`?c=`) : ses filtres ; sinon ceux de la liste Idées.
+  const [params] = useSearchParams()
+  const fromAccueil = params.has('c')
+  const filters = useMemo(() => (fromAccueil ? accueilFilters(params, s) : s.filters), [fromAccueil, params, s.filters, s.categoryOf, s.tagById])
   // Type choisi (critère de la catégorie du tirage). Pas de « Tous » : null seulement sans catégorie du tirage.
-  const [type, setType] = useState<number | null>(() => preselectedType(s.filters, s.categoryOf, s.drawCategory))
-  const pool = useMemo(() => drawPool(s.ideas, s.filters, s.categoryOf, drawId, type), [s.ideas, s.filters, s.categoryOf, drawId, type])
+  const [type, setType] = useState<number | null>(() => preselectedType(filters, s.categoryOf, s.drawCategory))
+  const pool = useMemo(() => drawPool(s.ideas, filters, s.categoryOf, drawId, type), [s.ideas, filters, s.categoryOf, drawId, type])
   const [ideaId, setIdeaId] = useState<number | null>(() => pickRandom(pool, null)?.id ?? null)
   const [planning, setPlanning] = useState(false)
   const segments = useRef<HTMLDivElement>(null)
@@ -29,13 +35,13 @@ export function Random() {
   const types = s.drawCategory?.criteria ?? []
   const choose = (t: number | null) => {
     setType(t)
-    setIdeaId(pickRandom(drawPool(s.ideas, s.filters, s.categoryOf, drawId, t), ideaId)?.id ?? null)
+    setIdeaId(pickRandom(drawPool(s.ideas, filters, s.categoryOf, drawId, t), ideaId)?.id ?? null)
   }
 
   // Rappel des filtres de la liste hors catégorie du tirage (celle-ci est remplacée par le sélecteur).
   const applied = [
-    ...s.filters.criteria.filter((c) => drawId === null || s.categoryOf.get(c) !== drawId).flatMap((c) => s.criterionById.get(c)?.name ?? []),
-    ...s.filters.tags.flatMap((t) => (s.tagById.has(t) ? `#${s.tagById.get(t)!.name}` : [])),
+    ...filters.criteria.filter((c) => drawId === null || s.categoryOf.get(c) !== drawId).flatMap((c) => s.criterionById.get(c)?.name ?? []),
+    ...filters.tags.flatMap((t) => (s.tagById.has(t) ? `#${s.tagById.get(t)!.name}` : [])),
   ]
 
   const crits = idea ? s.catalog.categories.flatMap((cat) => cat.criteria.filter((c) => idea.criteria.includes(c.id))) : []

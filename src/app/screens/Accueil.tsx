@@ -4,9 +4,15 @@ import { filterIdeas, type Filters } from '../../shared/filter'
 import { normalize } from '../../shared/normalize'
 import { useStore } from '../store'
 import { Icon, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
-import { IdeaCard } from './Home'
+import { FloatingActions, IdeaCard, MainMenu } from './Home'
 
 const ids = (v: string | null) => (v ? v.split(',').map(Number).filter(Number.isInteger) : [])
+
+/** Filtres de l'accueil lus dans l'URL (`c` critères, `t` étiquettes), sans ceux supprimés entre-temps. */
+export const accueilFilters = (params: URLSearchParams, s: { categoryOf: ReadonlyMap<number, number>; tagById: ReadonlyMap<number, unknown> }): Filters => ({
+  criteria: ids(params.get('c')).filter((id) => s.categoryOf.has(id)),
+  tags: ids(params.get('t')).filter((id) => s.tagById.has(id)),
+})
 
 /** URL de l'accueil : l'état vit dans l'adresse, le bouton retour remonte donc d'un niveau. */
 const url = (f: Filters, vue?: string) => {
@@ -47,7 +53,7 @@ export function Accueil() {
   const go = useGo()
   const back = useBack()
   const [params] = useSearchParams()
-  const f: Filters = { criteria: ids(params.get('c')).filter((id) => s.categoryOf.has(id)), tags: ids(params.get('t')).filter((id) => s.tagById.has(id)) }
+  const f = accueilFilters(params, s)
   const empty = f.criteria.length + f.tags.length === 0
   const vue = params.get('vue') ?? (empty ? 'cats' : null)
 
@@ -113,7 +119,7 @@ export function Accueil() {
 
   return (
     <div className={`mx-auto min-h-dvh max-w-[480px] ${TAB_BAR_SPACE}`}>
-      <div className="flex flex-col gap-3.5 px-5 pt-7 pb-8">
+      <div className="flex flex-col gap-3.5 px-5 pt-7 pb-32">
         <div className="flex items-center gap-2">
           {!(vue === 'cats' && empty) && (
             <button aria-label="Retour" onClick={back} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full">
@@ -121,6 +127,7 @@ export function Accueil() {
             </button>
           )}
           <h1 className="font-titre min-w-0 flex-1 truncate text-[28px] font-bold">{title}</h1>
+          <MainMenu />
         </div>
         {vue === 'cats' && empty && <p className="-mt-2 text-texte-2">Qu’est-ce qu’on mange ?</p>}
         {!empty && (
@@ -144,6 +151,8 @@ export function Accueil() {
         )}
         {body}
       </div>
+      {/* Le tirage reprend les filtres de l'accueil (paramètre `c` présent, même vide). */}
+      <FloatingActions draw={`/hasard?c=${f.criteria.join(',')}&t=${f.tags.join(',')}`} />
       <TabBar current="accueil" />
     </div>
   )

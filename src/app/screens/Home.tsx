@@ -39,11 +39,8 @@ export function IdeaCard({ idea }: { idea: Idea }) {
 
 export function Home() {
   const s = useStore()
-  const go = useGo()
-  const leave = useLeaveSheet()
   const [text, setText] = useState(s.query)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
 
   // Recherche pendant la frappe, avec un court délai.
   useEffect(() => {
@@ -58,9 +55,7 @@ export function Home() {
       <div className="flex flex-col gap-3.5 px-5 pt-7">
         <div className="flex items-center justify-between">
           <h1 className="font-titre text-[28px] font-bold">La Popote</h1>
-          <button aria-label="Menu" onClick={() => setMenuOpen(true)} className="flex size-11 items-center justify-center rounded-full bg-pastille">
-            <Icon.menu />
-          </button>
+          <MainMenu />
         </div>
         <label className="flex h-12 items-center gap-2.5 rounded-3xl border border-bordure bg-carte px-4 text-texte-2 focus-within:border-accent">
           <Icon.search />
@@ -88,22 +83,7 @@ export function Home() {
         )}
       </ul>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[480px] items-center justify-between bg-gradient-to-b from-fond/0 to-fond to-45% px-5 pt-10 pb-4">
-        <button
-          onClick={() => go('/hasard')}
-          className="pointer-events-auto flex h-[52px] items-center gap-2 rounded-[26px] border border-bordure bg-carte px-5 text-[15px] font-semibold"
-        >
-          <Icon.dice />
-          Au hasard
-        </button>
-        <button
-          aria-label="Ajouter une idée"
-          onClick={() => go('/ajouter')}
-          className="pointer-events-auto flex size-[60px] items-center justify-center rounded-full bg-accent shadow-[0_8px_20px_rgba(0,0,0,0.2)]"
-        >
-          <Icon.plus />
-        </button>
-      </div>
+      <FloatingActions add />
 
       <TabBar current="idees" />
 
@@ -115,7 +95,20 @@ export function Home() {
         count={(f) => filterIdeas(s.ideas, s.query, f, s.categoryOf).length}
       />
 
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)}>
+    </div>
+  )
+}
+
+/** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages). */
+export function MainMenu() {
+  const [open, setOpen] = useState(false)
+  const leave = useLeaveSheet()
+  return (
+    <>
+      <button aria-label="Menu" onClick={() => setOpen(true)} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pastille">
+        <Icon.menu />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)}>
         <nav className="flex flex-col overflow-hidden rounded-[18px] border border-bordure bg-carte">
           {[
             ['/criteres', 'Critères et étiquettes'],
@@ -129,6 +122,31 @@ export function Home() {
           ))}
         </nav>
       </Sheet>
+    </>
+  )
+}
+
+/** « Au hasard » et « + » flottants au-dessus de la barre d'onglets. */
+export function FloatingActions({ add = false, draw = '/hasard' }: { add?: boolean; draw?: string }) {
+  const go = useGo()
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[480px] items-center justify-between bg-gradient-to-b from-fond/0 to-fond to-45% px-5 pt-10 pb-4">
+      <button
+        onClick={() => go(draw)}
+        className="pointer-events-auto flex h-[52px] items-center gap-2 rounded-[26px] border border-bordure bg-carte px-5 text-[15px] font-semibold"
+      >
+        <Icon.dice />
+        Au hasard
+      </button>
+      {add && (
+        <button
+          aria-label="Ajouter une idée"
+          onClick={() => go('/ajouter')}
+          className="pointer-events-auto flex size-[60px] items-center justify-center rounded-full bg-accent shadow-[0_8px_20px_rgba(0,0,0,0.2)]"
+        >
+          <Icon.plus />
+        </button>
+      )}
     </div>
   )
 }
