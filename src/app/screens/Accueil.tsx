@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
 import { useStore } from '../store'
-import { Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
+import { DrawButton, Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
 import { IdeaCard } from './Home'
 
 const ids = (v: string | null) => (v ? v.split(',').map(Number).filter(Number.isInteger) : [])
@@ -123,13 +123,7 @@ export function Accueil() {
           )}
           <h1 className="font-titre min-w-0 flex-1 truncate text-[28px] font-bold">{title}</h1>
           {/* Le tirage reprend les filtres de l'accueil (paramètre `c` présent, même vide). */}
-          <button
-            onClick={() => go(`/hasard?c=${f.criteria.join(',')}&t=${f.tags.join(',')}`)}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-pastille px-3.5 text-sm font-semibold"
-          >
-            <Icon.dice size={18} />
-            Au hasard
-          </button>
+          <DrawButton to={`/hasard?c=${f.criteria.join(',')}&t=${f.tags.join(',')}`} />
           <MainMenu />
         </div>
         {vue === 'cats' && empty && <p className="-mt-2 text-texte-2">Qu’est-ce qu’on mange ?</p>}

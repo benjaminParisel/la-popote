@@ -89,6 +89,17 @@ export function useLeaveSheet() {
 
 // ---------- Mise en page
 
+/** Bouton « Au hasard » de l'en-tête (accueil, liste Idées). */
+export function DrawButton({ to = '/hasard' }: { to?: string }) {
+  const go = useGo()
+  return (
+    <button type="button" onClick={() => go(to)} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-pastille px-3.5 text-sm font-semibold">
+      <Icon.dice size={18} />
+      Au hasard
+    </button>
+  )
+}
+
 /** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages). */
 export function MainMenu() {
   const [open, setOpen] = useState(false)
