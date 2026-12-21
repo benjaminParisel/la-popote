@@ -16,15 +16,18 @@ export function IdeaForm() {
   const { id } = useParams<{ id?: string }>()
   const [params] = useSearchParams()
   const existing = id ? s.ideas.find((i) => i.id === Number(id)) : undefined
+  // Duplication (/ajouter?copie=<id>) : nouvelle idée préremplie avec celle d'origine.
+  const source = params.get('copie') ? s.ideas.find((i) => i.id === Number(params.get('copie'))) : undefined
 
   const [form, setForm] = useState<IdeaInput>(() => {
-    if (existing)
+    const from = existing ?? source
+    if (from)
       return {
-        name: existing.name,
-        origin: existing.origin ?? '',
-        note: existing.note ?? '',
-        criteria: existing.criteria,
-        tags: existing.tags.flatMap((t) => s.tagById.get(t)?.name ?? []),
+        name: from.name,
+        origin: from.origin ?? '',
+        note: from.note ?? '',
+        criteria: from.criteria,
+        tags: from.tags.flatMap((t) => s.tagById.get(t)?.name ?? []),
       }
     const shared = parseShare({ title: params.get('title'), text: params.get('text'), url: params.get('url') })
     return { name: shared.name, origin: shared.origin, note: '', criteria: [], tags: [] }
@@ -54,7 +57,8 @@ export function IdeaForm() {
           s.setQuery('')
           s.setFilters({ criteria: [], tags: [] })
         }
-        if (history.state?.inApp) back()
+        if (source) go(`/idee/${saved.id}`, { replace: true }) // la copie remplace le formulaire
+        else if (history.state?.inApp) back()
         else go('/idees', { replace: true }) // arrivé par le partage Android
       }
     } catch (err) {
@@ -66,7 +70,7 @@ export function IdeaForm() {
   return (
     <form onSubmit={submit}>
       <Screen
-        header={<Header title={existing ? 'Modifier l’idée' : 'Nouvelle idée'} />}
+        header={<Header title={existing ? 'Modifier l’idée' : source ? 'Dupliquer l’idée' : 'Nouvelle idée'} />}
         footer={
           <Button type="submit" className="w-full" disabled={!form.name.trim() || saving}>
             Enregistrer
@@ -78,7 +82,7 @@ export function IdeaForm() {
           <input
             id="name"
             required
-            autoFocus={!existing && !form.name}
+            autoFocus={!existing && (!form.name || !!source)}
             maxLength={IDEA_NAME_MAX}
             value={form.name}
             onChange={(e) => set({ name: e.target.value })}

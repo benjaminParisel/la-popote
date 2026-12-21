@@ -145,6 +145,10 @@ export function IdeaDetail() {
         </section>
       )}
 
+      <Button variant="secondary" size="md" className="self-start" onClick={() => go(`/ajouter?copie=${idea.id}`)}>
+        Dupliquer
+      </Button>
+
       <Confirm
         open={upcoming !== null}
         onClose={() => setUpcoming(null)}
