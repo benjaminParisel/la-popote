@@ -81,10 +81,10 @@ function CategoryCard({
     >
       <div className="flex min-h-11 items-center bg-pastille pr-1 pl-0.5">
         {row.handle}
-        <h2 className="-ml-1 min-w-0 truncate text-[15px] font-bold">{cat.name}</h2>
+        <h2 className="-ml-1 min-w-0 truncate text-[15px] font-bold">{cat.emoji && `${cat.emoji} `}{cat.name}</h2>
         {cat.isDraw && <span className="ml-2 shrink-0 rounded-[10px] bg-accent px-2 py-0.5 text-[11px] font-semibold">Au hasard</span>}
         <button onClick={() => onOpen({ kind: 'cat', cat })} className="ml-auto h-11 shrink-0 px-3 text-[13px] text-texte-2">
-          Renommer
+          Modifier
         </button>
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[verticalOnly]} onDragEnd={onDragEnd}>

@@ -42,6 +42,7 @@ export interface Category {
   name: string
   position: number
   isDraw: boolean
+  emoji: string | null
   criteria: Criterion[]
 }
 

@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
-import { normalize } from '../../shared/normalize'
 import { useStore } from '../store'
 import { Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
 import { IdeaCard } from './Home'
@@ -23,10 +22,6 @@ const url = (f: Filters, vue?: string) => {
   const q = p.toString().replaceAll('%2C', ',')
   return q ? `/?${q}` : '/'
 }
-
-/** Emoji des catégories par défaut ; 🍴 pour une catégorie ajoutée plus tard. */
-const EMOJI: Record<string, string> = { 'type de plat': '🍽️', appareil: '🍳', temps: '⏳', regime: '🥗', saison: '🌸', etiquettes: '🏷️' }
-const emojiOf = (name: string) => EMOJI[normalize(name)] ?? '🍴'
 
 function Card({ title, count, emoji, onClick }: { title: string; count: number; emoji?: string; onClick: () => void }) {
   return (
@@ -74,10 +69,10 @@ export function Accueil() {
         {s.catalog.categories.map(
           (cat) =>
             cat.criteria.length > 0 && (
-              <Card key={cat.id} title={cat.name} emoji={emojiOf(cat.name)} count={results.filter((i) => i.criteria.some((c) => s.categoryOf.get(c) === cat.id)).length} onClick={() => go(url(f, String(cat.id)))} />
+              <Card key={cat.id} title={cat.name} emoji={cat.emoji ?? undefined} count={results.filter((i) => i.criteria.some((c) => s.categoryOf.get(c) === cat.id)).length} onClick={() => go(url(f, String(cat.id)))} />
             ),
         )}
-        {s.catalog.tags.length > 0 && <Card title="Étiquettes" emoji={emojiOf('Étiquettes')} count={results.filter((i) => i.tags.length > 0).length} onClick={() => go(url(f, 'tags'))} />}
+        {s.catalog.tags.length > 0 && <Card title="Étiquettes" emoji="🏷️" count={results.filter((i) => i.tags.length > 0).length} onClick={() => go(url(f, 'tags'))} />}
       </ul>
     )
   } else if (vue === 'tags') {

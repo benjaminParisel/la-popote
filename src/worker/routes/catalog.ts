@@ -3,10 +3,12 @@ import { Hono } from 'hono'
 import { normalize } from '../../shared/normalize'
 import { TAG_NAME_MAX, type Catalog, type Category, type Criterion, type Tag } from '../../shared/types'
 import type { Db } from '../db'
-import { bad, body, HttpError, idList, intParam, notFound, reqText, type AppEnv } from '../http'
+import { bad, body, HttpError, idList, intParam, notFound, optText, reqText, type AppEnv } from '../http'
 import { categories, criteria, ideaCriteria, ideaTags, tags } from '../schema'
 
 const NAME_MAX = 60
+/** Un emoji peut compter plusieurs caractères (drapeaux, familles, teintes de peau). */
+const EMOJI_MAX = 16
 
 async function loadCatalog(db: Db): Promise<Catalog> {
   const [cats, crits, tagRows] = await db.batch([
@@ -29,7 +31,7 @@ async function loadCatalog(db: Db): Promise<Catalog> {
   return {
     categories: cats.map(
       (c): Category => ({
-        id: c.id, name: c.name, position: c.position, isDraw: c.isDraw,
+        id: c.id, name: c.name, position: c.position, isDraw: c.isDraw, emoji: c.emoji,
         criteria: crits.filter((k): k is Criterion => k.categoryId === c.id),
       }),
     ),
@@ -49,11 +51,12 @@ export const catalogRoutes = new Hono<AppEnv>()
 
   // --- Catégories
   .post('/categories', async (c) => {
-    const name = reqText((await body(c.req)).name, 'Nom', NAME_MAX)
+    const b = await body(c.req)
+    const name = reqText(b.name, 'Nom', NAME_MAX)
     const [row] = await c
       .get('db')
       .insert(categories)
-      .values({ name, nameNorm: normalize(name), position: sql`(select coalesce(max(position), -1) + 1 from categories)` })
+      .values({ name, nameNorm: normalize(name), emoji: optText(b.emoji, 'Emoji', EMOJI_MAX), position: sql`(select coalesce(max(position), -1) + 1 from categories)` })
       .returning({ id: categories.id })
     return c.json({ id: row!.id }, 201)
   })
@@ -71,6 +74,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       const name = reqText(b.name, 'Nom', NAME_MAX)
       await db.update(categories).set({ name, nameNorm: normalize(name) }).where(eq(categories.id, id))
     }
+    if (b.emoji !== undefined) await db.update(categories).set({ emoji: optText(b.emoji, 'Emoji', EMOJI_MAX) }).where(eq(categories.id, id))
     if (b.isDraw === true) {
       await db.batch([
         db.update(categories).set({ isDraw: false }).where(ne(categories.id, id)),

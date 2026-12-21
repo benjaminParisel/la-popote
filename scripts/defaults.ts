@@ -12,6 +12,7 @@ export const CATEGORIES: [string, string[]][] = [
   ['Saison', ['Printemps', 'Été', 'Hiver', 'Automne']],
 ]
 export const DRAW_CATEGORY = 'Type de plat'
+export const EMOJIS: Record<string, string> = { 'Type de plat': '🍽️', Appareil: '🍳', Temps: '⏳', Régime: '🥗', Saison: '🌸' }
 export const TAGS = ['Soir', 'Entre amis', 'Fête', 'à tester']
 
 /** Insère catégories, critères et étiquettes par défaut si la base n'en a aucun. Renvoie false si déjà initialisée. */
@@ -21,7 +22,7 @@ export async function insertDefaults(db: LibSQLDatabase<typeof s>): Promise<bool
   for (const [i, [name, crits]] of CATEGORIES.entries()) {
     const [cat] = await db
       .insert(s.categories)
-      .values({ name, nameNorm: normalize(name), position: i, isDraw: name === DRAW_CATEGORY })
+      .values({ name, nameNorm: normalize(name), position: i, isDraw: name === DRAW_CATEGORY, emoji: EMOJIS[name] ?? null })
       .returning()
     await db.insert(s.criteria).values(crits.map((c, j) => ({ categoryId: cat!.id, name: c, nameNorm: normalize(c), position: j })))
   }

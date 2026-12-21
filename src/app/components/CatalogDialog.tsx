@@ -27,13 +27,17 @@ const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Une erreur
 /** « 15 idées utilisent ce critère. » / « 1 idée utilise ce critère. » */
 const uses = (n: number, what: string) => `${plural(n, 'idée')} ${n > 1 ? 'utilisent' : 'utilise'} ${what}.`
 
-const TITLES = { newCat: 'Nouvelle catégorie', cat: 'Renommer la catégorie', newCrit: 'Nouveau critère', crit: 'Renommer le critère', tag: 'Renommer l’étiquette' }
+const TITLES = { newCat: 'Nouvelle catégorie', cat: 'Modifier la catégorie', newCrit: 'Nouveau critère', crit: 'Renommer le critère', tag: 'Renommer l’étiquette' }
 
 /** À monter seulement quand une boîte est ouverte : `{modal && <CatalogDialog modal={modal} … />}`. */
 export function CatalogDialog({ modal, onClose }: { modal: CatalogModal; onClose: () => void }) {
   const s = useStore()
   const initial = modal.kind === 'cat' ? modal.cat.name : modal.kind === 'crit' ? modal.crit.name : modal.kind === 'tag' ? modal.tag.name : ''
   const [name, setName] = useState(initial)
+  // Emoji de la carte d'accueil (catégories seulement).
+  const withEmoji = modal.kind === 'cat' || modal.kind === 'newCat'
+  const initialEmoji = modal.kind === 'cat' ? (modal.cat.emoji ?? '') : ''
+  const [emoji, setEmoji] = useState(initialEmoji)
   const [error, setError] = useState<string | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
@@ -49,17 +53,18 @@ export function CatalogDialog({ modal, onClose }: { modal: CatalogModal; onClose
     e.preventDefault()
     const n = name.trim()
     if (!n || busy) return
-    if (n === initial) return onClose()
+    const em = emoji.trim()
+    if (n === initial && em === initialEmoji) return onClose()
     setBusy(true)
     setError(null)
     try {
-      if (modal.kind === 'newCat') await api('POST', '/categories', { name: n })
-      else if (modal.kind === 'cat') await api('PATCH', `/categories/${modal.cat.id}`, { name: n })
+      if (modal.kind === 'newCat') await api('POST', '/categories', { name: n, emoji: em })
+      else if (modal.kind === 'cat') await api('PATCH', `/categories/${modal.cat.id}`, { ...(n !== initial && { name: n }), emoji: em })
       else if (modal.kind === 'newCrit') await api('POST', '/criteria', { categoryId: modal.cat.id, name: n })
       else if (modal.kind === 'crit') await api('PATCH', `/criteria/${modal.crit.id}`, { name: n })
       else await api('PATCH', `/tags/${modal.tag.id}`, { name: n })
       // Un renommage change les noms affichés sur les idées, mais elles ne portent que des identifiants.
-      await finish(modal.kind === 'newCat' || modal.kind === 'newCrit' ? `« ${n} » ajouté` : `Renommé en « ${n} »`, false)
+      await finish(modal.kind === 'newCat' || modal.kind === 'newCrit' ? `« ${n} » ajouté` : n === initial ? `« ${n} » modifiée` : `Renommé en « ${n} »`, false)
     } catch (err) {
       setBusy(false)
       const target = err instanceof ApiError && err.status === 409 ? (err.data.target as { id: number; name: string } | undefined) : undefined
@@ -183,6 +188,18 @@ export function CatalogDialog({ modal, onClose }: { modal: CatalogModal; onClose
       <form onSubmit={submit} className="flex flex-col gap-3.5">
         {modal.kind === 'newCrit' && <p className="-mt-2 text-sm text-texte-2">Dans « {modal.cat.name} »</p>}
         <div className="flex flex-col gap-1.5">
+          <div className="flex gap-2">
+          {withEmoji && (
+            <input
+              aria-label="Emoji (carte de l’accueil)"
+              title="Emoji affiché sur la carte de l’accueil"
+              maxLength={16}
+              value={emoji}
+              onChange={(e) => setEmoji(e.target.value)}
+              placeholder="🙂"
+              className={`${inputClass.replace('w-full', 'w-16')} shrink-0 text-center text-2xl`}
+            />
+          )}
           <input
             autoFocus
             aria-label="Nom"
@@ -197,6 +214,8 @@ export function CatalogDialog({ modal, onClose }: { modal: CatalogModal; onClose
             placeholder={modal.kind === 'newCat' ? 'Ex. : Saison' : modal.kind === 'newCrit' ? 'Ex. : Barbecue' : undefined}
             className={inputClass}
           />
+          </div>
+          {withEmoji && <p className="text-[13px] text-texte-2">Emoji affiché sur la carte de l’accueil (facultatif).</p>}
           {error && (
             <p id="catalog-error" role="alert" className="text-sm font-medium text-danger">
               {error}

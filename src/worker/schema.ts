@@ -19,6 +19,8 @@ export const categories = sqliteTable(
     nameNorm: text('name_norm').notNull().unique(),
     position: integer('position').notNull().default(0),
     isDraw: integer('is_draw', { mode: 'boolean' }).notNull().default(false),
+    /** Emoji affiché sur la carte de la catégorie (accueil), choisi par l'utilisateur. */
+    emoji: text('emoji'),
   },
   (t) => [uniqueIndex('categories_single_draw').on(t.isDraw).where(sql`${t.isDraw} = 1`)],
 )
