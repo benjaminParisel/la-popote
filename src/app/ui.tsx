@@ -94,7 +94,7 @@ export function DrawButton({ to = '/hasard' }: { to?: string }) {
   const go = useGo()
   return (
     <button type="button" onClick={() => go(to)} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-pastille px-3.5 text-sm font-semibold">
-      <Icon.dice size={18} />
+      <span className="text-lg leading-none" aria-hidden="true">🎲</span>
       Au hasard
     </button>
   )
