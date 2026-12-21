@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "la-popote",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Seul le domaine protégé par Access est exposé : pas d'adresse *.workers.dev ni d'URL de prévisualisation.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": { "crons": ["17 3 * * *"] }
+  // Hors dépôt (public) : le domaine (routes) et ACCESS_TEAM_DOMAIN / ACCESS_AUD (vars) sont lus
+  // dans .env.production et injectés au build par vite.config.ts.
+  // Secrets (wrangler secret put) : TURSO_DATABASE_URL, TURSO_AUTH_TOKEN
+}

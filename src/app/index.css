@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+/* Palette Moutarde (spec, « Identité visuelle ») */
+@theme {
+  --color-fond: #fffbec;
+  --color-carte: #ffffff;
+  --color-bordure: #ede3be;
+  --color-texte: #221c05;
+  --color-texte-2: #6b6142;
+  --color-accent: #e8b523;
+  --color-filtre: #f6e39a;
+  --color-filtre-texte: #4a3b00;
+  --color-pastille: #fbf3d3;
+  --color-danger: #b42318;
+  --font-titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --radius-carte: 18px;
+}
+
+html {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  @apply bg-fond text-texte font-sans antialiased;
+}
+
+/* Zone tactile portée à 44 px sur les pastilles de 36 px sans changer leur rendu. */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+button {
+  cursor: pointer;
+}

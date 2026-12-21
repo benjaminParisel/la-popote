@@ -1,0 +1,27 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" width="512" height="512" role="img" aria-label="Icône La Popote">
+  <rect width="512" height="512" fill="#E8B523"></rect>
+  <g transform="translate(0 16)">
+  <g fill="none" stroke="#FFFBEC" stroke-width="12" stroke-linecap="round">
+    <path d="M214 150c-14-14 14-28 0-44"></path>
+    <path d="M256 140c-14-14 14-28 0-44"></path>
+    <path d="M298 150c-14-14 14-28 0-44"></path>
+  </g>
+  <g stroke="#221C05" stroke-width="11" stroke-linejoin="round">
+    <rect x="98" y="262" width="52" height="34" rx="14" fill="#FFFBEC"></rect>
+    <rect x="362" y="262" width="52" height="34" rx="14" fill="#FFFBEC"></rect>
+    <path d="M136 246h240v86a52 52 0 0 1-52 52H188a52 52 0 0 1-52-52z" fill="#FFFBEC"></path>
+    <rect x="234" y="170" width="44" height="30" rx="12" fill="#FFFBEC"></rect>
+    <path d="M140 230c10-30 56-38 116-38s106 8 116 38z" fill="#FFFBEC"></path>
+    <rect x="124" y="226" width="264" height="22" rx="11" fill="#FFFBEC"></rect>
+  </g>
+  <g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#FFFFFF" transform="translate(2.5 3)">
+      <path d="M212 284v58h34"></path>
+      <path d="M272 342v-58h20a16 16 0 0 1 0 32h-20"></path>
+    </g>
+    <g stroke="#8C7A45">
+      <path d="M212 284v58h34"></path>
+      <path d="M272 342v-58h20a16 16 0 0 1 0 32h-20"></path>
+    </g>
+  </g>
+  </g></svg>

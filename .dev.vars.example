@@ -1,0 +1,9 @@
+# Copier en .dev.vars (jamais versionné). Lu uniquement par `npm run dev`.
+
+# Base locale lancée par `npm run db:dev` (turso dev --db-file local.db)
+TURSO_DATABASE_URL=http://127.0.0.1:8080
+TURSO_AUTH_TOKEN=
+
+# Utilisateur simulé en local (pas de Cloudflare Access).
+# Ignoré en production : le code correspondant n'existe pas dans le build.
+DEV_USER_EMAIL=moi@exemple.fr
