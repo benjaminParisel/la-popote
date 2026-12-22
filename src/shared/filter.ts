@@ -1,4 +1,4 @@
-import { normalize } from './normalize'
+import { bare, normalize } from './normalize'
 import type { Idea } from './types'
 
 export interface Filters {
@@ -77,7 +77,7 @@ export function preselectedType(
   if (!draw) return null
   const ofDraw = f.criteria.filter((c) => categoryOf.get(c) === draw.id)
   if (ofDraw.length === 1) return ofDraw[0]!
-  return (draw.criteria.find((c) => normalize(c.name) === 'plat') ?? draw.criteria[0])?.id ?? null
+  return (draw.criteria.find((c) => bare(c.name) === 'plat') ?? draw.criteria[0])?.id ?? null
 }
 
 /** Tire une idée en évitant de reproposer immédiatement la précédente (sauf s'il n'y en a qu'une). */

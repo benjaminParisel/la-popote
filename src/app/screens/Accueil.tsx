@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
-import { normalize } from '../../shared/normalize'
+import { bare } from '../../shared/normalize'
 import { useStore } from '../store'
 import { DrawButton, Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
 import { IdeaCard, SortSelect, sortIdeas } from './Home'
@@ -60,7 +60,7 @@ export function Accueil() {
   const crits = f.criteria.flatMap((id) => s.criterionById.get(id) ?? [])
   const tags = f.tags.flatMap((id) => s.tagById.get(id) ?? [])
   // Raccourci de l'accueil vers l'étiquette « à tester » (si elle existe).
-  const aTester = s.catalog.tags.find((t) => normalize(t.name) === 'a tester')
+  const aTester = s.catalog.tags.find((t) => bare(t.name) === 'a tester')
   const pill = 'hit flex h-9 items-center rounded-[18px] bg-filtre px-3 text-sm font-semibold text-filtre-texte'
 
   let title = 'La Popote'

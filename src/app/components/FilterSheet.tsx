@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Filters } from '../../shared/filter'
-import { normalize } from '../../shared/normalize'
+import { bare } from '../../shared/normalize'
 import { useStore } from '../store'
 import { Button, Chip, Sheet, plural } from '../ui'
 
@@ -83,7 +83,7 @@ export function ActiveFilters({ value, onChange, onOpen }: { value: Filters; onC
   const crits = value.criteria.flatMap((id) => criterionById.get(id) ?? [])
   // Raccourcis non actifs ; une fois activé, le filtre s'affiche comme les autres pastilles actives.
   const all = [...criterionById.values()]
-  const quick = QUICK.flatMap((q) => all.find((c) => normalize(c.name).startsWith(q)) ?? []).filter((c) => !value.criteria.includes(c.id))
+  const quick = QUICK.flatMap((q) => all.find((c) => bare(c.name).startsWith(q)) ?? []).filter((c) => !value.criteria.includes(c.id))
   const tags = value.tags.flatMap((id) => tagById.get(id) ?? [])
   const pill = 'hit flex h-9 items-center rounded-[18px] bg-filtre px-3 text-sm font-semibold text-filtre-texte'
   return (
