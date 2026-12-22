@@ -64,6 +64,8 @@ Ouvrir cette adresse sur le téléphone, « Ajouter à l'écran d'accueil », pu
 
 ## 3. Bases Turso de production
 
+> Procédure détaillée (initialisation, évolution du schéma, mise en production d'une migration, retour arrière) : [`docs/base-de-donnees.md`](docs/base-de-donnees.md).
+
 Une seule base de production, « popote ». La base locale sert au développement.
 
 ```bash

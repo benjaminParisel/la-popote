@@ -21,6 +21,7 @@ Langue du projet : **français** (interface, commentaires, commits).
   (Cloudflare Workers Builds). On n'intègre `dev` dans `main` (`git merge --ff-only dev`) que sur demande de l'utilisateur.
 - Le déploiement automatique **ne migre pas la base** : une nouvelle migration (`drizzle/`) doit être appliquée à la
   production (`DB_URL`/`DB_TOKEN` + `npm run db:migrate`, avec accord) **avant** le push sur `main`.
+  Procédure complète : `docs/base-de-donnees.md`.
 - `ACCESS_TEAM_DOMAIN` et `ACCESS_AUD` sont des *secrets* du Worker : ne pas les recréer en variables simples
   (un build les effacerait et l'application afficherait « Connexion impossible »).
 
