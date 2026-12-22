@@ -18,6 +18,8 @@
 }
 
 html {
+  /* Place de la barre de défilement toujours réservée (ordinateur) : pas de décalage entre pages longues et courtes. */
+  scrollbar-gutter: stable;
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
 }
