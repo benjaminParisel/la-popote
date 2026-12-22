@@ -140,8 +140,9 @@ export function Accueil() {
             </button>
           )}
           <h1 className="font-titre min-w-0 flex-1 truncate text-[28px] font-bold">{title}</h1>
-          {/* Le tirage reprend les filtres de l'accueil (paramètre `c` présent, même vide). */}
-          <DrawButton to={`/hasard?c=${f.criteria.join(',')}&t=${f.tags.join(',')}`} />
+          {/* Le tirage reprend les filtres de l'accueil (paramètre `c` présent, même vide).
+              Masqué sur le premier écran, qui a son gros bouton « Tirer une idée au hasard ». */}
+          {!(vue === 'cats' && empty) && <DrawButton to={`/hasard?c=${f.criteria.join(',')}&t=${f.tags.join(',')}`} />}
           <MainMenu />
         </div>
         {vue === 'cats' && empty && <p className="-mt-2 text-texte-2">Qu’est-ce qu’on mange ?</p>}
