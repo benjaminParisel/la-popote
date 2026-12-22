@@ -3,6 +3,7 @@ import { IdeaDetail } from './screens/IdeaDetail'
 import { IdeaForm } from './screens/IdeaForm'
 import { Accueil } from './screens/Accueil'
 import { Catalog } from './screens/Catalog'
+import { Help } from './screens/Help'
 import { Home } from './screens/Home'
 import { Planning } from './screens/Planning'
 import { Random } from './screens/Random'
@@ -39,6 +40,7 @@ export function App() {
         <Route path="/criteres" component={Catalog} />
         <Route path="/corbeille" component={Trash} />
         <Route path="/reglages" component={Settings} />
+        <Route path="/aide" component={Help} />
         <Route component={Accueil} />
       </Switch>
       <Toast />

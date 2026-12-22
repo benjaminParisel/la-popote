@@ -99,7 +99,7 @@ export function DrawButton({ to = '/hasard' }: { to?: string }) {
   )
 }
 
-/** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages). */
+/** Bouton ☰ et son menu (Critères et étiquettes, Corbeille, Réglages, Aide). */
 export function MainMenu() {
   const [open, setOpen] = useState(false)
   const leave = useLeaveSheet()
@@ -115,6 +115,7 @@ export function MainMenu() {
             ['/criteres', 'Critères et étiquettes'],
             ['/corbeille', 'Corbeille'],
             ['/reglages', 'Réglages'],
+            ['/aide', 'Aide'],
           ]
             .filter(([to]) => to !== location)
             .map(([to, label]) => (
