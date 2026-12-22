@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'wouter'
 import { filterIdeas, type Filters } from '../../shared/filter'
+import { normalize } from '../../shared/normalize'
 import { useStore } from '../store'
 import { DrawButton, Icon, MainMenu, TAB_BAR_SPACE, TabBar, plural, useBack, useGo } from '../ui'
 import { IdeaCard, SortSelect, sortIdeas } from './Home'
@@ -58,6 +59,8 @@ export function Accueil() {
 
   const crits = f.criteria.flatMap((id) => s.criterionById.get(id) ?? [])
   const tags = f.tags.flatMap((id) => s.tagById.get(id) ?? [])
+  // Raccourci de l'accueil vers l'étiquette « à tester » (si elle existe).
+  const aTester = s.catalog.tags.find((t) => normalize(t.name) === 'a tester')
   const pill = 'hit flex h-9 items-center rounded-[18px] bg-filtre px-3 text-sm font-semibold text-filtre-texte'
 
   let title = 'La Popote'
@@ -73,6 +76,18 @@ export function Accueil() {
             ),
         )}
         {s.catalog.tags.length > 0 && <Card title="Étiquettes" emoji="🏷️" count={results.filter((i) => i.tags.length > 0).length} onClick={() => go(url(f, 'tags'))} />}
+        {empty && aTester && <Card title={`#${aTester.name}`} emoji="🧪" count={aTester.count} onClick={() => go(url({ criteria: [], tags: [aTester.id] }))} />}
+        {empty && (
+          <li className="col-span-2">
+            <button
+              onClick={() => go('/hasard?c=&t=')}
+              className="flex min-h-24 w-full items-center justify-center gap-3 rounded-[18px] bg-accent p-4 shadow-[0_8px_20px_rgba(0,0,0,0.12)]"
+            >
+              <span className="text-[40px] leading-none" aria-hidden="true">🎲</span>
+              <span className="font-titre text-xl font-bold">Tirer une idée au hasard</span>
+            </button>
+          </li>
+        )}
       </ul>
     )
   } else if (vue === 'tags') {
