@@ -274,7 +274,8 @@ export function Confirm({
 
 /** Barre d'onglets Accueil / Idées / Planning (visible sur ces trois écrans seulement). */
 type Tab = 'accueil' | 'idees' | 'planning'
-export function TabBar({ current }: { current: Tab }) {
+/** `current` absent : écran hors onglets (fiche d'une idée) ; un onglet y ouvre une nouvelle entrée. */
+export function TabBar({ current }: { current?: Tab }) {
   const go = useGo()
   const tab = (id: Tab, to: string, icon: ReactNode, label: string) => (
     <a
@@ -285,7 +286,7 @@ export function TabBar({ current }: { current: Tab }) {
         if (current === id) return
         // L'accueil est la racine : en partir empile une entrée (le retour y ramène),
         // passer d'un autre onglet à l'autre la remplace, revenir à l'accueil dépile.
-        if (current === 'accueil') go(to)
+        if (current === 'accueil' || current === undefined) go(to)
         else if (id !== 'accueil') go(to, { replace: true })
         else if (history.state?.inApp) history.back()
         else go(to, { replace: true })

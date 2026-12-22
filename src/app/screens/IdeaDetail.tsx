@@ -6,7 +6,7 @@ import type { Slot } from '../../shared/types'
 import { api } from '../api'
 import { PlanIdeaSheet } from '../components/PlanIdeaSheet'
 import { useStore } from '../store'
-import { Button, Confirm, formatDate, Header, Icon, Linkify, Screen, useBack, useGo } from '../ui'
+import { Button, Confirm, formatDate, Header, Icon, Linkify, Screen, TAB_BAR_SPACE, TabBar, useBack, useGo } from '../ui'
 
 export function IdeaDetail() {
   const s = useStore()
@@ -75,19 +75,6 @@ export function IdeaDetail() {
           }
         />
       }
-      footer={
-        <div className="flex gap-2.5">
-          <Button variant="secondary" className="min-w-0 flex-1 px-2" onClick={askDelete}>
-            Supprimer
-          </Button>
-          <Button variant="secondary" className="min-w-0 flex-1 px-2" onClick={() => setPlanning(true)}>
-            Planifier
-          </Button>
-          <Button className="min-w-0 flex-1 px-2" onClick={() => go(`/idee/${idea.id}/modifier`)}>
-            Modifier
-          </Button>
-        </div>
-      }
     >
       <h2 className="font-titre text-[34px] leading-[1.1] font-bold text-balance break-words">{idea.name}</h2>
 
@@ -145,9 +132,20 @@ export function IdeaDetail() {
         </section>
       )}
 
-      <Button variant="secondary" size="md" className="self-start" onClick={() => go(`/ajouter?copie=${idea.id}`)}>
-        Dupliquer
-      </Button>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Button size="md" onClick={() => go(`/idee/${idea.id}/modifier`)}>
+          Modifier
+        </Button>
+        <Button variant="secondary" size="md" onClick={() => setPlanning(true)}>
+          Planifier
+        </Button>
+        <Button variant="secondary" size="md" onClick={() => go(`/ajouter?copie=${idea.id}`)}>
+          Dupliquer
+        </Button>
+        <Button variant="secondary" size="md" onClick={askDelete}>
+          Supprimer
+        </Button>
+      </div>
 
       <Confirm
         open={upcoming !== null}
@@ -167,6 +165,9 @@ export function IdeaDetail() {
       </Confirm>
 
       <PlanIdeaSheet idea={idea} open={planning} onClose={() => setPlanning(false)} />
+      {/* Place pour la barre d'onglets fixe. */}
+      <div aria-hidden="true" className={`shrink-0 ${TAB_BAR_SPACE}`} />
+      <TabBar />
     </Screen>
   )
 }
