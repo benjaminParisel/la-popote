@@ -35,6 +35,8 @@ export const criteria = sqliteTable(
     name: text('name').notNull(),
     nameNorm: text('name_norm').notNull(),
     position: integer('position').notNull().default(0),
+    /** Proposé comme onglet dans « Au hasard » (critères de la catégorie du tirage). */
+    inDraw: integer('in_draw', { mode: 'boolean' }).notNull().default(true),
   },
   (t) => [uniqueIndex('criteria_category_name').on(t.categoryId, t.nameNorm)],
 )

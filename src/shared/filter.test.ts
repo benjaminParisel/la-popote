@@ -69,6 +69,8 @@ describe('au hasard', () => {
     expect(preselectedType({ criteria: [], tags: [] }, categoryOf, draw)).toBe(10)
     expect(preselectedType({ criteria: [], tags: [] }, categoryOf, { id: 1, criteria: [{ id: 11, name: 'Dessert' }] })).toBe(11)
     expect(preselectedType({ criteria: [], tags: [] }, categoryOf, null)).toBeNull()
+    // Type filtré mais retiré du tirage : ignoré, on retombe sur « Plat ».
+    expect(preselectedType({ criteria: [11], tags: [] }, categoryOf, { id: 1, criteria: [{ id: 10, name: 'Plat' }] })).toBe(10)
     // « Plat » reconnu malgré un emoji dans le nom.
     expect(preselectedType({ criteria: [], tags: [] }, categoryOf, { id: 1, criteria: [{ id: 11, name: 'Apéro' }, { id: 10, name: '🍝 Plat' }] })).toBe(10)
   })

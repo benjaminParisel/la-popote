@@ -75,7 +75,9 @@ export function preselectedType(
   draw: { id: number; criteria: { id: number; name: string }[] } | null,
 ): number | null {
   if (!draw) return null
-  const ofDraw = f.criteria.filter((c) => categoryOf.get(c) === draw.id)
+  // Seulement les critères proposés au tirage (onglets affichés).
+  const offered = new Set(draw.criteria.map((c) => c.id))
+  const ofDraw = f.criteria.filter((c) => categoryOf.get(c) === draw.id && offered.has(c))
   if (ofDraw.length === 1) return ofDraw[0]!
   return (draw.criteria.find((c) => bare(c.name) === 'plat') ?? draw.criteria[0])?.id ?? null
 }

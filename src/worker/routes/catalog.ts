@@ -15,7 +15,7 @@ async function loadCatalog(db: Db): Promise<Catalog> {
     db.select().from(categories).orderBy(asc(categories.position), asc(categories.id)),
     db
       .select({
-        id: criteria.id, categoryId: criteria.categoryId, name: criteria.name, position: criteria.position,
+        id: criteria.id, categoryId: criteria.categoryId, name: criteria.name, position: criteria.position, inDraw: criteria.inDraw,
         count: sql<number>`(select count(*) from idea_criteria l join ideas i on i.id = l.idea_id where l.criterion_id = criteria.id and i.deleted_at is null)`.mapWith(Number),
       })
       .from(criteria)
@@ -121,13 +121,18 @@ export const catalogRoutes = new Hono<AppEnv>()
   })
   .patch('/criteria/:id', async (c) => {
     const id = intParam(c.req.param('id'))
-    const name = reqText((await body(c.req)).name, 'Nom', NAME_MAX)
-    const done = await c
-      .get('db')
-      .update(criteria)
-      .set({ name, nameNorm: normalize(name) })
-      .where(eq(criteria.id, id))
-      .returning({ id: criteria.id })
+    const b = await body(c.req)
+    const set: Partial<typeof criteria.$inferInsert> = {}
+    if (b.name !== undefined) {
+      const name = reqText(b.name, 'Nom', NAME_MAX)
+      Object.assign(set, { name, nameNorm: normalize(name) })
+    }
+    if (b.inDraw !== undefined) {
+      if (typeof b.inDraw !== 'boolean') throw bad('inDraw invalide')
+      set.inDraw = b.inDraw
+    }
+    if (!Object.keys(set).length) throw bad('Rien à modifier')
+    const done = await c.get('db').update(criteria).set(set).where(eq(criteria.id, id)).returning({ id: criteria.id })
     if (!done.length) throw notFound()
     return c.body(null, 204)
   })

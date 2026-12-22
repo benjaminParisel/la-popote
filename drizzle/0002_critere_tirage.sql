@@ -1,0 +1,1 @@
+ALTER TABLE `criteria` ADD `in_draw` integer DEFAULT true NOT NULL;

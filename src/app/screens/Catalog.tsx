@@ -45,19 +45,46 @@ function useRow(id: number, label: string) {
   return { ref: setNodeRef, style, handle, isDragging }
 }
 
-function CriterionRow({ crit, onEdit }: { crit: Criterion; onEdit: () => void }) {
+function CriterionRow({ crit, onEdit, draw }: { crit: Criterion; onEdit: () => void; draw: boolean }) {
   const row = useRow(crit.id, crit.name)
+  const s = useStore()
+  const [busy, setBusy] = useState(false)
+  // Catégorie du tirage : 🎲 = proposé comme onglet dans « Au hasard ».
+  const toggleDraw = async () => {
+    setBusy(true)
+    try {
+      await api('PATCH', `/criteria/${crit.id}`, { inDraw: !crit.inDraw })
+      await s.reloadCatalog()
+    } catch (e) {
+      s.fail(e)
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <div
       ref={row.ref}
       style={row.style}
-      className={`flex h-11 items-center border-t border-[#F3EBCB] bg-carte pr-4 pl-0.5 ${row.isDragging ? 'shadow-lg' : ''}`}
+      className={`flex h-11 items-center border-t border-[#F3EBCB] bg-carte pl-0.5 ${draw ? 'pr-1' : 'pr-4'} ${row.isDragging ? 'shadow-lg' : ''}`}
     >
       {row.handle}
       <button onClick={onEdit} className="-ml-1 flex h-full min-w-0 flex-1 items-center gap-2 text-left">
         <span className="min-w-0 flex-1 truncate text-[15px]">{crit.name}</span>
         <span className="shrink-0 text-[13px] text-texte-2">{plural(crit.count, 'idée')}</span>
       </button>
+      {draw && (
+        <button
+          type="button"
+          onClick={toggleDraw}
+          disabled={busy}
+          aria-pressed={crit.inDraw}
+          aria-label={`Proposer « ${crit.name} » dans Au hasard`}
+          title={crit.inDraw ? 'Proposé dans « Au hasard »' : 'Pas proposé dans « Au hasard »'}
+          className={`ml-1 flex size-11 shrink-0 items-center justify-center text-xl ${crit.inDraw ? '' : 'opacity-25 grayscale'}`}
+        >
+          🎲
+        </button>
+      )}
     </div>
   )
 }
@@ -88,12 +115,12 @@ function CategoryCard({
         </button>
       </div>
       {cat.isDraw && (
-        <p className="border-b border-bordure bg-pastille px-4 pb-2.5 text-[13px] text-filtre-texte">🎲 Utilisée par « Au hasard » : ses critères sont les choix du tirage.</p>
+        <p className="border-b border-bordure bg-pastille px-4 pb-2.5 text-[13px] text-filtre-texte">🎲 Utilisée par « Au hasard ». Touche 🎲 à droite d’un critère pour le proposer ou non dans le tirage.</p>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[verticalOnly]} onDragEnd={onDragEnd}>
         <SortableContext items={cat.criteria.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           {cat.criteria.map((crit) => (
-            <CriterionRow key={crit.id} crit={crit} onEdit={() => onOpen({ kind: 'crit', crit })} />
+            <CriterionRow key={crit.id} crit={crit} draw={cat.isDraw} onEdit={() => onOpen({ kind: 'crit', crit })} />
           ))}
         </SortableContext>
       </DndContext>

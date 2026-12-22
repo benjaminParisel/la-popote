@@ -16,7 +16,9 @@ export function Random() {
   const fromAccueil = params.has('c')
   const filters = useMemo(() => (fromAccueil ? accueilFilters(params, s) : s.filters), [fromAccueil, params, s.filters, s.categoryOf, s.tagById])
   // Type choisi (critère de la catégorie du tirage). Pas de « Tous » : null seulement sans catégorie du tirage.
-  const [type, setType] = useState<number | null>(() => preselectedType(filters, s.categoryOf, s.drawCategory))
+  // Onglets : critères de la catégorie du tirage cochés « proposé dans Au hasard ».
+  const types = s.drawCategory?.criteria.filter((c) => c.inDraw) ?? []
+  const [type, setType] = useState<number | null>(() => preselectedType(filters, s.categoryOf, s.drawCategory && { id: s.drawCategory.id, criteria: types }))
   const pool = useMemo(() => drawPool(s.ideas, filters, s.categoryOf, drawId, type), [s.ideas, filters, s.categoryOf, drawId, type])
   const [ideaId, setIdeaId] = useState<number | null>(() => pickRandom(pool, null)?.id ?? null)
   const [planning, setPlanning] = useState(false)
@@ -33,7 +35,6 @@ export function Random() {
     if (!idea && pool.length) setIdeaId(pickRandom(pool, ideaId)?.id ?? null)
   }, [idea, pool, ideaId])
 
-  const types = s.drawCategory?.criteria ?? []
   const choose = (t: number | null) => {
     setType(t)
     setIdeaId(pickRandom(drawPool(s.ideas, filters, s.categoryOf, drawId, t), ideaId)?.id ?? null)

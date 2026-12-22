@@ -152,6 +152,12 @@ describe('catalogue', () => {
     cat = (await call<Catalog>('GET', '/catalog')).data
     expect(cat.categories.map((k) => [k.name, k.isDraw])).toEqual([['Appareil', true], ['Type de plat', false]])
 
+    // Critère retiré du tirage, puis remis.
+    await call('PATCH', `/criteria/${c.plat}`, { inDraw: false })
+    expect((await call<Catalog>('GET', '/catalog')).data.categories[1]!.criteria.find((k) => k.id === c.plat)).toMatchObject({ name: 'Plat', inDraw: false })
+    expect((await call('PATCH', `/criteria/${c.plat}`, { inDraw: 'non' })).status).toBe(400)
+    await call('PATCH', `/criteria/${c.plat}`, { inDraw: true })
+
     // Emoji de la carte : choisi, modifié sans toucher au nom, effacé.
     await call('PATCH', `/categories/${c.type}`, { emoji: ' 🍽️ ' })
     expect((await call<Catalog>('GET', '/catalog')).data.categories[1]).toMatchObject({ name: 'Type de plat', emoji: '🍽️' })

@@ -34,6 +34,8 @@ export interface Criterion {
   categoryId: number
   name: string
   position: number
+  /** Proposé dans « Au hasard » (n'a d'effet que dans la catégorie du tirage). */
+  inDraw: boolean
   count: number
 }
 
